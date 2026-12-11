@@ -7,27 +7,27 @@
     </div>
     <div class="cart-summary">
       <span class="cart-icon" aria-hidden="true"><i class="fa-solid fa-bag-shopping"></i></span>
-      <span>{{ cartCount() }} {{ cartCount() === 1 ? 'item' : 'items' }} in your bag</span>
+      <span>{{ cartCount }} {{ cartCount === 1 ? 'item' : 'items' }} in your bag</span>
     </div>
   </header>
 
-  @if (cartStatus()) {
-    <p class="cart-status" role="status" aria-live="polite">{{ cartStatus() }}</p>
+  @if (cartStatus) {
+    <p class="cart-status" role="status" aria-live="polite">{{ cartStatus }}</p>
   }
 
-  @if (isLoading()) {
+  @if (isLoading) {
     <div class="collection-state" role="status">
       <span class="loader" aria-hidden="true"></span>
       <p>Finding the good things...</p>
     </div>
-  } @else if (loadError()) {
+  } @else if (loadError) {
     <div class="collection-state error-state" role="alert">
       <span class="state-mark" aria-hidden="true">!</span>
       <h2>We couldn't load the collection.</h2>
-      <p>{{ loadError() }}</p>
+      <p>{{ loadError }}</p>
       <button class="retry-button" type="button" (click)="getAllProducts()">Try again</button>
     </div>
-  } @else if (productList().length === 0) {
+  } @else if (productList.length === 0) {
     <div class="collection-state">
       <span class="state-mark" aria-hidden="true">—</span>
       <h2>No products just yet.</h2>
@@ -35,7 +35,7 @@
     </div>
   } @else {
     <section class="product-grid" aria-label="Products">
-      @for (product of productList(); track product.id) {
+      @for (product of productList; track product.id) {
         <article class="product-card">
           <div class="img-container">
             <img class="product-img" [src]="product.image" [alt]="product.title" loading="lazy" />
@@ -68,7 +68,20 @@
             </div>
 
             <h2 class="product-title" [title]="product.title">{{ product.title }}</h2>
-            <p class="product-desc">{{ product.description }}</p>
+            <p
+              class="product-desc"
+              [class.is-expanded]="areDetailsExpanded(product.id)"
+              [id]="'product-details-' + product.id"
+            >{{ product.description }}</p>
+            <button
+              class="details-toggle"
+              type="button"
+              [attr.aria-expanded]="areDetailsExpanded(product.id)"
+              [attr.aria-controls]="'product-details-' + product.id"
+              (click)="toggleDetails(product.id)"
+            >
+              {{ areDetailsExpanded(product.id) ? 'Hide details' : 'Show details' }}
+            </button>
 
             <div class="price-section">
               <div class="price-wrapper">

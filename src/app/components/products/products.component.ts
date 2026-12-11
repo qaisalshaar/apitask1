@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { ProductsService } from '../../services/products.service';
 import { Products, ProductsResponse } from '../../Interfaces/products.interface';
@@ -11,59 +11,75 @@ import { Products, ProductsResponse } from '../../Interfaces/products.interface'
 })
 export class ProductsComponent implements OnInit {
   private readonly productsService = inject(ProductsService);
-  protected readonly productList = signal<ProductsResponse>([]);
-  protected readonly isLoading = signal(true);
-  protected readonly loadError = signal<string | null>(null);
-  protected readonly wishlistIds = signal<ReadonlySet<number>>(new Set<number>());
-  protected readonly cartProductIds = signal<ReadonlySet<number>>(new Set<number>());
-  protected readonly cartCount = signal(0);
-  protected readonly cartStatus = signal('');
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
+  protected productList: ProductsResponse = [];
+  protected isLoading = true;
+  protected loadError: string | null = null;
+  protected wishlistIds: ReadonlySet<number> = new Set<number>();
+  protected cartProductIds: ReadonlySet<number> = new Set<number>();
+  protected detailsExpandedIds: ReadonlySet<number> = new Set<number>();
+  protected cartCount = 0;
+  protected cartStatus = '';
 
   ngOnInit(): void {
     this.getAllProducts();
   }
 
   protected getAllProducts(): void {
-    this.isLoading.set(true);
-    this.loadError.set(null);
+    this.isLoading = true;
+    this.loadError = null;
 
     this.productsService.getProducts().subscribe({
       next: (res) => {
-        this.productList.set(res);
-        this.isLoading.set(false);
+        this.productList = res;
+        this.isLoading = false;
+        this.changeDetectorRef.markForCheck();
       },
       error: (error: unknown) => {
         console.error('Error fetching products:', error);
-        this.loadError.set('Please check your connection and try again.');
-        this.isLoading.set(false);
+        this.loadError = 'Please check your connection and try again.';
+        this.isLoading = false;
+        this.changeDetectorRef.markForCheck();
       },
     });
   }
 
   protected isWishlisted(productId: number): boolean {
-    return this.wishlistIds().has(productId);
+    return this.wishlistIds.has(productId);
   }
 
   protected toggleWishlist(productId: number): void {
-    this.wishlistIds.update((currentIds) => {
-      const nextIds = new Set(currentIds);
-      if (nextIds.has(productId)) {
-        nextIds.delete(productId);
-      } else {
-        nextIds.add(productId);
-      }
-      return nextIds;
-    });
+    const nextIds = new Set(this.wishlistIds);
+    if (nextIds.has(productId)) {
+      nextIds.delete(productId);
+    } else {
+      nextIds.add(productId);
+    }
+    this.wishlistIds = nextIds;
   }
 
   protected isInCart(productId: number): boolean {
-    return this.cartProductIds().has(productId);
+    return this.cartProductIds.has(productId);
+  }
+
+  protected areDetailsExpanded(productId: number): boolean {
+    return this.detailsExpandedIds.has(productId);
+  }
+
+  protected toggleDetails(productId: number): void {
+    const nextIds = new Set(this.detailsExpandedIds);
+    if (nextIds.has(productId)) {
+      nextIds.delete(productId);
+    } else {
+      nextIds.add(productId);
+    }
+    this.detailsExpandedIds = nextIds;
   }
 
   protected addToCart(product: Products): void {
-    this.cartCount.update((count) => count + 1);
-    this.cartProductIds.update((currentIds) => new Set(currentIds).add(product.id));
-    const itemLabel = this.cartCount() === 1 ? 'item' : 'items';
-    this.cartStatus.set(`${product.title} added to your bag. ${this.cartCount()} ${itemLabel} in your bag.`);
+    this.cartCount += 1;
+    this.cartProductIds = new Set(this.cartProductIds).add(product.id);
+    const itemLabel = this.cartCount === 1 ? 'item' : 'items';
+    this.cartStatus = `${product.title} added to your bag. ${this.cartCount} ${itemLabel} in your bag.`;
   }
 }
