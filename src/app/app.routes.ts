@@ -21,10 +21,10 @@ export const routes: Routes = [
     title: 'E-Commerce-Kais | Inbox',
   },
   {
-    path: 'saved',
+    path: 'Movies',
     loadComponent: () =>
-      import('./components/saved/saved.component').then((m) => m.SavedComponent),
-    title: 'E-Commerce-Kais | Saved',
+      import('./components/movies/movies.component').then((m) => m.MoviesComponent),
+    title: 'E-Commerce-Kais | Movies',
   },
   {
     path: 'products',

@@ -1,0 +1,100 @@
+<main class="movies-page">
+  <header class="catalog-header">
+    <div>
+      <p class="eyebrow"><span aria-hidden="true"></span> CINEMA KAIS</p>
+      <h1>Find your next favorite.</h1>
+      <p class="catalog-description">Trending stories, unforgettable characters, and movies worth watching.</p>
+    </div>
+    <div class="collection-count" aria-live="polite">
+      <span class="count-icon" aria-hidden="true"><i class="fa-solid fa-film"></i></span>
+      <span>{{ moviesList.length }} {{ moviesList.length === 1 ? 'title' : 'titles' }} trending</span>
+    </div>
+  </header>
+
+  @if (isLoading) {
+    <div class="collection-state" role="status">
+      <span class="loader" aria-hidden="true"></span>
+      <p>Finding something great to watch...</p>
+    </div>
+  } @else if (loadError) {
+    <div class="collection-state error-state" role="alert">
+      <span class="state-mark" aria-hidden="true">!</span>
+      <h2>We couldn't load the movies.</h2>
+      <p>{{ loadError }}</p>
+      <button class="retry-button" type="button" (click)="getAllMovies()">Try again</button>
+    </div>
+  } @else if (moviesList.length === 0) {
+    <div class="collection-state">
+      <span class="state-mark" aria-hidden="true">—</span>
+      <h2>No movies just yet.</h2>
+      <p>Please check back soon for trending titles.</p>
+    </div>
+  } @else {
+    <section class="movie-grid" aria-label="Trending movies">
+      @for (movie of moviesList; track movie.id) {
+        <article class="movie-card">
+          <div class="poster-container">
+            @if (movie.backdrop_path) {
+              <img
+                class="movie-backdrop"
+                [src]="getBackdropUrl(movie.backdrop_path)"
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+              />
+            }
+            <span class="artwork-shade" aria-hidden="true"></span>
+            @if (movie.poster_path) {
+              <img
+                class="movie-poster"
+                [src]="getPosterUrl(movie.poster_path)"
+                [alt]="getMovieTitle(movie) + ' poster'"
+                loading="lazy"
+              />
+            } @else {
+              <div class="poster-fallback">
+                <i class="fa-solid fa-film" aria-hidden="true"></i>
+                <span>No poster available</span>
+              </div>
+            }
+            <span class="media-badge">{{ movie.media_type === 'tv' ? 'TV SERIES' : 'MOVIE' }}</span>
+            <span class="rating-badge" [attr.aria-label]="'Rating ' + (movie.vote_average | number:'1.1-1') + ' out of 10'">
+              <span aria-hidden="true">★</span> {{ movie.vote_average | number:'1.1-1' }}
+            </span>
+          </div>
+
+          <div class="movie-content">
+            <div class="movie-meta">
+              <span>
+                <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                {{ getReleaseDate(movie) || 'Release date TBA' }}
+              </span>
+              <span>{{ movie.vote_count }} {{ movie.vote_count === 1 ? 'review' : 'reviews' }}</span>
+            </div>
+
+            <h2 class="movie-title" [title]="getMovieTitle(movie)">{{ getMovieTitle(movie) }}</h2>
+            <p
+              class="movie-overview"
+              [class.is-expanded]="isOverviewExpanded(movie.id)"
+              [id]="'movie-overview-' + movie.id"
+            >{{ movie.overview || 'No overview is available for this title yet.' }}</p>
+            <button
+              class="details-toggle"
+              type="button"
+              [attr.aria-expanded]="isOverviewExpanded(movie.id)"
+              [attr.aria-controls]="'movie-overview-' + movie.id"
+              (click)="toggleOverview(movie.id)"
+            >
+              {{ isOverviewExpanded(movie.id) ? 'Hide details' : 'Show details' }}
+            </button>
+
+            <div class="movie-footer">
+              <span class="trending-label"><i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i> TRENDING NOW</span>
+              <span class="language-label">{{ movie.original_language | uppercase }}</span>
+            </div>
+          </div>
+        </article>
+      }
+    </section>
+  }
+</main>
