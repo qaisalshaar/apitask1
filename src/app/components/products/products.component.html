@@ -1,0 +1,100 @@
+<main class="products-page">
+  <header class="catalog-header">
+    <div>
+      <p class="eyebrow"><span aria-hidden="true"></span> E-COMMERCE KAIS</p>
+      <h1>Find your next favorite.</h1>
+      <p class="catalog-description">Thoughtful finds, everyday essentials, and good things worth keeping.</p>
+    </div>
+    <div class="cart-summary">
+      <span class="cart-icon" aria-hidden="true"><i class="fa-solid fa-bag-shopping"></i></span>
+      <span>{{ cartCount() }} {{ cartCount() === 1 ? 'item' : 'items' }} in your bag</span>
+    </div>
+  </header>
+
+  @if (cartStatus()) {
+    <p class="cart-status" role="status" aria-live="polite">{{ cartStatus() }}</p>
+  }
+
+  @if (isLoading()) {
+    <div class="collection-state" role="status">
+      <span class="loader" aria-hidden="true"></span>
+      <p>Finding the good things...</p>
+    </div>
+  } @else if (loadError()) {
+    <div class="collection-state error-state" role="alert">
+      <span class="state-mark" aria-hidden="true">!</span>
+      <h2>We couldn't load the collection.</h2>
+      <p>{{ loadError() }}</p>
+      <button class="retry-button" type="button" (click)="getAllProducts()">Try again</button>
+    </div>
+  } @else if (productList().length === 0) {
+    <div class="collection-state">
+      <span class="state-mark" aria-hidden="true">—</span>
+      <h2>No products just yet.</h2>
+      <p>Please check back soon for new finds.</p>
+    </div>
+  } @else {
+    <section class="product-grid" aria-label="Products">
+      @for (product of productList(); track product.id) {
+        <article class="product-card">
+          <div class="img-container">
+            <img class="product-img" [src]="product.image" [alt]="product.title" loading="lazy" />
+            <span class="category-badge">{{ product.category }}</span>
+            <button
+              class="wishlist-btn"
+              [class.is-wishlisted]="isWishlisted(product.id)"
+              type="button"
+              [attr.aria-label]="isWishlisted(product.id) ? 'Remove ' + product.title + ' from wishlist' : 'Add ' + product.title + ' to wishlist'"
+              [attr.aria-pressed]="isWishlisted(product.id)"
+              (click)="toggleWishlist(product.id)"
+            >
+              <i
+                class="fa-heart"
+                [class.fa-solid]="isWishlisted(product.id)"
+                [class.fa-regular]="!isWishlisted(product.id)"
+                aria-hidden="true"
+              ></i>
+            </button>
+            @if (product.rating.rate >= 4.5) {
+              <span class="top-pick"><i class="fa-solid fa-sparkles" aria-hidden="true"></i> Top rated</span>
+            }
+          </div>
+
+          <div class="card-body-content">
+            <div class="rating-container" role="img" [attr.aria-label]="product.rating.rate + ' out of 5 stars, ' + product.rating.count + ' reviews'">
+              <span class="stars" aria-hidden="true">★</span>
+              <span class="rating-text">{{ product.rating.rate }}</span>
+              <span class="reviews-count">({{ product.rating.count }} reviews)</span>
+            </div>
+
+            <h2 class="product-title" [title]="product.title">{{ product.title }}</h2>
+            <p class="product-desc">{{ product.description }}</p>
+
+            <div class="price-section">
+              <div class="price-wrapper">
+                <span class="price-label">Price</span>
+                <span class="price-value">{{ product.price | currency:'USD':'symbol':'1.2-2' }}</span>
+              </div>
+              <span class="curated-badge">KAIS PICK</span>
+            </div>
+
+            <button
+              class="btn-add-to-cart"
+              [class.is-added]="isInCart(product.id)"
+              type="button"
+              (click)="addToCart(product)"
+            >
+              <i
+                class="fa-solid"
+                [class.fa-cart-shopping]="!isInCart(product.id)"
+                [class.fa-check]="isInCart(product.id)"
+                aria-hidden="true"
+              ></i>
+              <span>{{ isInCart(product.id) ? 'Added to Cart' : 'Add to Cart' }}</span>
+            </button>
+          </div>
+        </article>
+      }
+    </section>
+  }
+</main>

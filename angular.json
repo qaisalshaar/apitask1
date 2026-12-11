@@ -8,7 +8,19 @@
   "projects": {
     "apitask1": {
       "projectType": "application",
-      "schematics": {},
+      "schematics": {
+ "@schematics/angular:component":{
+          "type": "component"
+        },
+        "@schematics/angular:service": {
+          "type": "service"
+        },
+        "@schematics/angular:interface": {
+          "type": "interface"
+        }
+
+
+      },
       "root": "",
       "sourceRoot": "src",
       "prefix": "app",
@@ -25,8 +37,13 @@
               }
             ],
             "styles": [
+                            "./node_modules/@fortawesome/fontawesome-free/css/all.min.css",
+                            "./node_modules/bootstrap/dist/css/bootstrap.min.css",
               "src/styles.css"
+            ], "scripts": [
+              "./node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
             ]
+
           },
           "configurations": {
             "production": {
